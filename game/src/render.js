@@ -59,7 +59,7 @@ function objectiveLine(state) {
 
 export function render(state, root) {
   const region = here(state);
-  const hpBar = '█'.repeat(Math.max(0, state.player.hp)) + '░'.repeat(Math.max(0, state.player.maxHp - state.player.hp));
+  const hpBar = '█'.repeat(Math.min(state.player.maxHp, Math.max(0, state.player.hp))) + '░'.repeat(Math.max(0, state.player.maxHp - Math.max(0, state.player.hp)));
   const forecasts = forecastPanel(state)
     .map((row) => `<div class="fc ${row.ok ? '' : 'fc-off'}"><b>[${esc(row.key)}]</b> ${esc(row.label)}<span>${esc(row.summary)}</span></div>`)
     .join('');

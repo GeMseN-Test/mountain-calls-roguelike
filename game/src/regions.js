@@ -210,6 +210,10 @@ export function buildRegion(seed, index, quest) {
     if (isWall(tileAt(region, cache.x, cache.y)) || isGap(tileAt(region, cache.x, cache.y))) {
       setTile(region, cache.x, cache.y, '.');
     }
+    const neighbours = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [cache.x + dx, cache.y + dy]);
+    if (!neighbours.some(([x, y]) => passable(tileAt(region, x, y)))) {
+      setTile(region, cache.x + 1, cache.y, '.');
+    }
   }
   // Enemies spawn in the east half, on open ground, away from the gate row entry.
   let id = index * 10;
@@ -219,6 +223,12 @@ export function buildRegion(seed, index, quest) {
     else types.push('wraith', 'wolf');
   }
   for (const type of types) {
+    if (index === 0 && type === 'wolf') {
+      setTile(region, 5, GATE_Y, '.');
+      setTile(region, 4, GATE_Y - 2, '#');
+      region.enemies.push(makeEnemy(type, 5, GATE_Y, id++));
+      continue;
+    }
     let spot = null, guard = 0;
     while (!spot && guard++ < 300) {
       const x = rng.int(15, 26), y = rng.int(2, 12);

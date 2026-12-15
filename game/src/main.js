@@ -8,7 +8,7 @@ import { shotState } from './shots.js';
 const root = document.getElementById('app');
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
-let seed = Number(params.get('seed')) || Math.floor(Math.random() * 90000) + 1000;
+let seed = Math.abs(Math.floor(Number(params.get('seed')))) || Math.floor(Math.random() * 90000) + 1000;
 
 function storedDeath() {
   try { return JSON.parse(localStorage.getItem('turnstone-last-death') || 'null'); }

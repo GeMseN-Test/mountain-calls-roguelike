@@ -17,7 +17,11 @@ function summarise(before, after, result) {
   if (!result.ok) return result.events[0] || 'Not possible.';
   const parts = [];
   const hpDelta = after.player.hp - before.player.hp;
-  parts.push(hpDelta < 0 ? `${hpDelta} HP` : '0 damage');
+  const damage = after.stats.damageTaken - before.stats.damageTaken;
+  const healed = hpDelta + damage;
+  parts.push(damage > 0 ? `${damage} damage` : '0 damage');
+  if (healed > 0) parts.push(`+${healed} healed`);
+  if (damage > 0 || healed > 0) parts.push(`HP ${after.player.hp}/${after.player.maxHp}`);
   if (after.region !== before.region) parts.push(`region ${after.region + 1}/9`);
   if (after.questDone && !before.questDone) parts.push('QUEST DONE, avalanche');
   if (after.phase === 'won') parts.push('YOU WALK OUT ALIVE');
@@ -29,8 +33,8 @@ function summarise(before, after, result) {
   if (after.bellCharges !== before.bellCharges) parts.push(`bell ${after.bellCharges}/2`);
   if (after.pack[1] !== before.pack[1]) parts.push(`pack: ${after.pack[1] ? GEAR[after.pack[1]].name : 'empty'}`);
   // The simulator's own words carry the detail; keep the sharpest line.
-  const sharp = result.events.find((e) =>
-    /crash|drop|stunned|QUEST|avalanche|relic|curse breaks|flees|slide|brace|refill|take the|split|drag|kick/i.test(e));
+  const sharp = [/YOU DIE|Death ends/, /crash|drop|stunned/, /QUEST|avalanche|relic|curse breaks|flees/, /slide|brace|refill|take the|split|drag|kick|winded/]
+    .map((re) => result.events.find((e) => re.test(e))).find(Boolean);
   if (sharp) parts.push(sharp);
   return parts.join(' · ');
 }
@@ -43,7 +47,12 @@ export function forecastAction(state, action) {
 
 // The panel: four steps, the bell, your second tool, cache, wait.
 export function forecastPanel(state) {
-  const rows = MOVES.map((m) => ({ ...m, ...forecastAction(state, m.action) }));
+  const region0 = here(state);
+  const rows = MOVES.map((m) => {
+    const [dx, dy] = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] }[m.action.dir];
+    const foe = region0.enemies.find((e) => e.x === state.player.x + dx && e.y === state.player.y + dy);
+    return { ...m, label: foe ? `Strike ${foe.boss ? 'old beast' : foe.type}` : m.label, ...forecastAction(state, m.action) };
+  });
   rows.push({
     key: 'B', label: `Ring bell (${state.bellCharges}/2)`,
     action: { type: 'bell' }, ...forecastAction(state, { type: 'bell' }),

@@ -83,7 +83,7 @@ function hurtPlayer(state, events, dmg, cause) {
     log(state, events, `Braced: the ${cause} breaks on your pick, 0 damage.`);
     return;
   }
-  state.player.hp -= dmg;
+  state.player.hp = Math.max(0, state.player.hp - dmg);
   state.stats.damageTaken += dmg;
   log(state, events, `You take ${dmg} damage (${cause}). HP ${Math.max(0, state.player.hp)}/${state.player.maxHp}.`);
   if (state.player.hp <= 0) {
@@ -192,7 +192,13 @@ export function avalanche(state, events) {
         id: 900 + index, type: 'wolf', x: 20, y: 4, boss: false,
         hp: 5, maxHp: 5, dmg: 3, stun: 0, intent: null,
       });
-      if (!passable(tileAt(region, 20, 4))) { region.enemies.at(-1).x = 8; region.enemies.at(-1).y = GATE_Y; }
+      if (!passable(tileAt(region, 20, 4))) {
+        outer: for (let y = 2; y < H - 1; y++) for (let x = 6; x < W - 2; x++) {
+          if (passable(tileAt(region, x, y)) && tileAt(region, x, y) !== '~') {
+            region.enemies.at(-1).x = x; region.enemies.at(-1).y = y; break outer;
+          }
+        }
+      }
     }
   }
 }
@@ -216,7 +222,13 @@ function resolveIntent(state, events, enemy) {
   }
   if (intent.kind === 'sweep') {
     if (hitPlayer) hurtPlayer(state, events, intent.dmg, `${label} sweep`);
-    else log(state, events, `The ${label} sweeps empty air where you stood.`);
+    else if (isGap(tileAt(region, intent.x, intent.y))) {
+      enemy.x = intent.x; enemy.y = intent.y; state.stats.crashes++;
+      killEnemy(state, events, enemy, 'sweeps into the drop and falls');
+    } else if (isWall(tileAt(region, intent.x, intent.y))) {
+      state.stats.crashes++; enemy.stun = Math.max(enemy.stun, 2);
+      damageEnemy(state, events, enemy, 4, 'sweeps into rock, stunned 2');
+    } else log(state, events, `The ${label} sweeps empty air where you stood.`);
     return;
   }
   // Pounce and charge: the beast itself travels to the promised tile.
@@ -231,7 +243,14 @@ function resolveIntent(state, events, enemy) {
       state.player.x = kx; state.player.y = ky;
       if (tileAt(region, kx, ky) === '~' && !hasTool(state, 'crampons')) slide(state, events, state.player, dx, dy, true);
     }
-    enemy.x = intent.x; enemy.y = intent.y;
+    checkObjective(state, events);
+    if (state.player.x === intent.x && state.player.y === intent.y) {
+      const bx = intent.x - dx, by = intent.y - dy;
+      if (passable(tileAt(region, bx, by)) && !region.enemies.some((e) => e !== enemy && e.x === bx && e.y === by)) {
+        enemy.x = bx; enemy.y = by;
+      }
+      log(state, events, `The ${label} lands beside you, not on you.`);
+    } else { enemy.x = intent.x; enemy.y = intent.y; }
     return;
   }
   if (isGap(ch)) {
@@ -316,7 +335,8 @@ function movePlayer(state, events, dir) {
     state.player.x = ch === '>' ? 1 : W - 2;
     state.player.y = GATE_Y;
     here(state).visited = true;
-    log(state, events, `Region ${state.region + 1}/9: ${here(state).name}.`);
+    state.enteredRegion = true;
+    log(state, events, `Region ${state.region + 1}/9: ${here(state).name}. You take it in; intents declare before anything strikes.`);
     return true;
   }
   if (isWall(ch)) { log(state, events, ch === '%' ? 'Cracked rock. A pick would open this.' : 'Rock. No way through.'); return false; }
@@ -335,8 +355,7 @@ function ringBell(state, events) {
   if (state.region === 8 && state.quest === 'curse' && !state.questDone) {
     const obj = objectiveTile(state.quest);
     if (dist(state.player, obj) <= 1) {
-      if (state.bellCharges <= 0) { log(state, events, 'The bell is silent: no charges. A spring refills it.'); return false; }
-      state.bellCharges--; state.stats.bellRings++;
+      state.stats.bellRings++; // the shrine ritual is free: a spent bell can never lock the quest
       log(state, events, 'You ring the bell beside the weeping shrine. The black ice cracks and the curse breaks.');
       completeQuest(state, events);
       return true;
@@ -372,7 +391,12 @@ function useTool(state, events, tool) {
     log(state, events, `You kick the ${enemyLabel(target)} ${dx > 0 ? 'east' : dx < 0 ? 'west' : dy > 0 ? 'south' : 'north'}.`);
     if (isWall(ch)) { state.stats.crashes++; target.stun = Math.max(target.stun, 2); damageEnemy(state, events, target, 3, 'is kicked into rock, stunned 2'); }
     else if (isGap(ch)) { target.x = nx; target.y = ny; state.stats.crashes++; killEnemy(state, events, target, 'is kicked into the drop'); }
-    else { target.x = nx; target.y = ny; if (ch === '~') slide(state, events, target, dx, dy, false); }
+    else {
+      target.x = nx; target.y = ny;
+      target.stun = Math.max(target.stun, 1);
+      log(state, events, `The ${enemyLabel(target)} is winded, stunned 1.`);
+      if (ch === '~') slide(state, events, target, dx, dy, false);
+    }
     return true;
   }
   if (tool === 'rope') {
@@ -381,7 +405,7 @@ function useTool(state, events, tool) {
       .sort((a, b) => dist(a, state.player) - dist(b, state.player));
     if (!candidates.length) { log(state, events, 'No enemy within rope reach (5 tiles, clear line).'); return false; }
     const target = candidates[0];
-    log(state, events, `Rope: you drag the ${enemyLabel(target)} two tiles toward you.`);
+    log(state, events, `Rope: you drag the ${enemyLabel(target)} up to two tiles toward you.`);
     for (let step = 0; step < 2; step++) {
       const dx = Math.sign(state.player.x - target.x), dy = Math.sign(state.player.y - target.y);
       const useX = Math.abs(state.player.x - target.x) >= Math.abs(state.player.y - target.y);
@@ -439,6 +463,7 @@ export function applyAction(state, action) {
   if (state.phase === 'won' || state.phase === 'dead') return { ok: false, events };
   state.turn++;
   state.braced = false;
+  state.enteredRegion = false;
   let ok = true;
   if (action.type === 'move') ok = movePlayer(state, events, action.dir);
   else if (action.type === 'bell') ok = ringBell(state, events);
@@ -447,7 +472,7 @@ export function applyAction(state, action) {
   else if (action.type === 'wait') log(state, events, 'You wait and watch the intents.');
   else ok = false;
   if (!ok) { state.turn--; return { ok: false, events }; }
-  if (state.phase !== 'won' && state.phase !== 'dead') enemyPhase(state, events);
+  if (state.phase !== 'won' && state.phase !== 'dead' && !state.enteredRegion) enemyPhase(state, events);
   state.braced = false;
   declareIntents(state);
   return { ok: true, events };

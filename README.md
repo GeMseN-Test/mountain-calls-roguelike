@@ -29,7 +29,7 @@ You carry two tools: the bell always, plus one you swap at caches.
   the drop. 2 charges; springs refill it. Beside the summit shrine it breaks
   a curse.
 - **Crampons** (K, region 2) — never slide on ice; kick an adjacent enemy.
-- **Climbing Rope** (R, region 3) — drag an enemy two tiles toward you;
+- **Climbing Rope** (R, region 3) — drag an enemy up to two tiles toward you;
   anchored, you cross open gaps.
 - **Ice Pick** (P, region 5) — break cracked rock, or brace for 0 intent
   damage; bump attacks hit for 3.
@@ -41,7 +41,7 @@ stops charges hard, bridges cross drops, and the drop takes anyone.
 ## The way home is changed
 
 Finish the quest and an avalanche answers: the Frozen Teeth bridge and the
-Long Bridge middle are gone, wolves den in the quiet regions, and you cross
+Long Bridge middle are gone, wolves den in the quiet regions where none survived, and you cross
 the changed pass home — ice ledge, rope, or the long exposed route. Death
 ends the run and reports its outcome; so does walking out alive.
 

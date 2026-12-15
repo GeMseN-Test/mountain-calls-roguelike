@@ -107,4 +107,31 @@ for (const name of ['cover', 'summit', 'return']) {
   assert.ok(rows.length >= 7, `${name} panel rows ${rows.length}`);
   assert.ok(rows.some((r) => r.key === 'B'));
 }
+// 8. Codex fixes: opening intent, free shrine ritual, gate grace, forecast
+//    damage/heal split, bear bell crash, clamped fall HP.
+const opening = newGame(4817);
+assert.ok(opening.regions[0].enemies[0].intent, 'turn-zero wolf intent');
+const curse = newGame(4816);
+assert.equal(curse.quest, 'curse');
+curse.region = 8; curse.player.x = 25; curse.player.y = 7; curse.bellCharges = 0;
+curse.regions[8].enemies = [];
+const ritual = applyAction(curse, { type: 'bell' });
+assert.ok(ritual.ok && curse.questDone, ritual.events.join(' | '));
+const gate = newGame(4817);
+gate.player.x = 28; gate.player.y = 7; gate.regions[0].enemies = [];
+const hpGate = gate.player.hp;
+applyAction(gate, { type: 'move', dir: 'east' });
+assert.equal(gate.region, 1);
+assert.equal(gate.player.hp, hpGate, 'no unseen intent resolves on entry');
+const spring = newGame(4817);
+spring.region = 5; spring.player.x = 3; spring.player.y = 3; spring.player.hp = 8;
+spring.regions[5].enemies = [makeEnemy('wraith', 3, 5, 55)];
+declareIntents(spring);
+const springRow = forecastPanel(spring).find((r) => r.key === 'E');
+assert.ok(/2 damage/.test(springRow.summary) && /\+4 healed/.test(springRow.summary), springRow.summary);
+const bearShot = shotState('summit', 4817);
+const bearRun = applyAction(bearShot, { type: 'bell' });
+assert.ok(bearRun.events.some((e) => /crash|rock|stunned/.test(e)), bearRun.events.join(' | '));
+assert.equal(bearShot.player.hp, 8);
+console.log('codex fixes: opening intent, free ritual, gate grace, forecast split, bear crash OK');
 console.log('ALL PASS');

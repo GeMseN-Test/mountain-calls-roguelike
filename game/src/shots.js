@@ -1,5 +1,5 @@
 // shots.js — one job: staged moments for screenshots, built with the real
-// simulator and renderer. Same seed, same run: cover, summit, changed pass
+// simulator and renderer. Staged moments from one seed: cover, summit, changed pass
 // home, outcome. Nothing here draws anything the game itself cannot do.
 
 import { newGame, declareIntents, avalanche } from './sim.js';

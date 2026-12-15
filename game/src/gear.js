@@ -6,7 +6,7 @@ export const GEAR = {
   bell: {
     id: 'bell', key: 'B', glyph: 'b', name: 'Pilgrim Bell',
     verb: 'Ring: bend the nearest declared intent onto rock, ice or the drop.',
-    detail: '2 charges. Springs refill it. Beside the summit shrine it breaks a curse.',
+    detail: '2 charges. Springs refill it. The summit shrine ritual is free.',
   },
   crampons: {
     id: 'crampons', key: 'K', glyph: 'k', name: 'Crampons',
@@ -15,7 +15,7 @@ export const GEAR = {
   },
   rope: {
     id: 'rope', key: 'R', glyph: 'r', name: 'Climbing Rope',
-    verb: 'Pull: drag an enemy within 5 tiles two tiles toward you.',
+    verb: 'Pull: drag an enemy within 5 tiles up to two tiles toward you.',
     detail: 'Anchored, you also cross open gaps the avalanche left behind.',
   },
   pick: {
