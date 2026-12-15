@@ -1,0 +1,56 @@
+/* TURNSTONE — dark slate pass, ice cyan, promised damage in red. */
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #0b1220; color: #dbe7f5;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+#app { max-width: 1280px; margin: 0 auto; padding: 14px 18px 10px; position: relative; }
+header h1 { margin: 0; font-size: 30px; letter-spacing: 3px; color: #f5d76e; }
+header h1 span { font-size: 17px; letter-spacing: 1px; color: #9fd8ef; }
+.head-meta { font-size: 15px; font-weight: bold; color: #ffffff; margin-top: 2px; }
+.quest-line { font-size: 16px; font-weight: bold; color: #ffb454; margin-top: 2px; }
+.clue { font-size: 14px; color: #b8c9dd; margin-top: 2px; }
+main { display: flex; gap: 18px; margin-top: 8px; align-items: flex-start; }
+.map-wrap { flex: 0 0 auto; }
+.map {
+  margin: 0; padding: 12px 14px; background: #101c30; border: 2px solid #2b4a73;
+  border-radius: 8px; font-size: 25px; line-height: 1.22; letter-spacing: 1px;
+}
+ .map .t { display: inline-block; width: 21px; text-align: center; }
+.rock { color: #8fa3ba; } .cliff { color: #c7d5e8; } .pine { color: #3fae6a; }
+.ice { color: #7fe3ff; } .bridge { color: #e0a458; } .gap { color: #7fb0f0; background: #16294d; font-weight: bold; }
+.cracked { color: #ff9d5c; } .snow { color: #42597a; } .snow2 { color: #5b7ba6; }
+.gate { color: #f5d76e; font-weight: bold; }
+.cache { color: #ffe066; font-weight: bold; } .spring { color: #5cf2b8; font-weight: bold; }
+.objective { color: #ff6ec7; }
+.map .objective { color: #ff6ec7; font-weight: bold; }
+.enemy { color: #ff5c5c; font-weight: bold; } .boss { color: #ff2e88; font-weight: bold; }
+.stunned { opacity: 0.45; }
+.player { color: #ffe600; font-weight: bold; }
+.intent { background: #8f1d2c; border-radius: 3px; box-shadow: inset 0 0 0 1px #ff5c5c; }
+.legend { font-size: 12px; color: #8fa3ba; margin-top: 6px; max-width: 760px; }
+aside { flex: 1 1 auto; min-width: 330px; font-size: 13px; }
+.hp { font-size: 17px; font-weight: bold; color: #ffffff; }
+.hp span { color: #5cf2b8; letter-spacing: 1px; }
+.pack { margin-top: 4px; font-weight: bold; color: #ffe066; }
+.pack-note { color: #b8c9dd; margin-top: 2px; }
+.intent-line {
+  margin-top: 8px; padding: 6px 8px; background: #4a1420; border: 1px solid #ff5c5c;
+  border-radius: 6px; color: #ffd7d7; font-weight: bold; font-size: 15px;
+}
+aside h3 { margin: 12px 0 5px; font-size: 13px; letter-spacing: 1px; color: #9fd8ef; }
+.fc { padding: 3px 7px; background: #13233c; border-radius: 5px; margin-bottom: 4px; }
+.fc b { color: #f5d76e; }
+.fc span { display: block; color: #a9f2c8; font-size: 13px; }
+.fc-off { opacity: 0.55; } .fc-off span { color: #b8c9dd; }
+.log { color: #c9d9ec; font-size: 12.5px; line-height: 1.45; }
+footer { margin-top: 10px; font-size: 13px; color: #dbe7f5; }
+footer span { display: block; color: #8fa3ba; margin-top: 3px; }
+.overlay {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+  background: rgba(8, 16, 30, 0.96); border: 2px solid #f5d76e; border-radius: 12px;
+  padding: 22px 30px; text-align: center; max-width: 760px; z-index: 5;
+}
+.overlay h2 { margin: 0 0 10px; color: #f5d76e; letter-spacing: 2px; font-size: 30px; }
+.overlay p { margin: 6px 0; font-size: 15px; line-height: 1.5; }
+.overlay .keys { color: #9fd8ef; font-weight: bold; }
